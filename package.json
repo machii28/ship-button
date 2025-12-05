@@ -1,0 +1,13 @@
+{
+  "name": "ship-button",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A tiny web app that tracks the habit of shipping via a single Ship button.",
+  "scripts": {
+    "dev": "serve .",
+    "start": "serve ."
+  },
+  "devDependencies": {
+    "serve": "^14.2.5"
+  }
+}
