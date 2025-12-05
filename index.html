@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Ship Button</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #020617;
+      --card: #020617;
+      --accent: #22c55e;
+      --accent-soft: rgba(34, 197, 94, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
+      background: radial-gradient(circle at top, #0f172a 0, #020617 55%, #020617 100%);
+      color: #e5e7eb;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card);
+      border-radius: 16px;
+      padding: 24px 20px 20px;
+      box-shadow:
+        0 24px 60px rgba(15, 23, 42, 0.9),
+        0 0 0 1px rgba(148, 163, 184, 0.35);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+    }
+
+    .header {
+      margin-bottom: 16px;
+    }
+
+    .title {
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    .subtitle {
+      margin-top: 4px;
+      font-size: 13px;
+      color: #9ca3af;
+    }
+
+    .ship-button {
+      margin-top: 16px;
+      width: 100%;
+      padding: 16px 20px;
+      font-size: 20px;
+      font-weight: 600;
+      background: var(--accent);
+      color: #022c22;
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 10px 30px var(--accent-soft);
+      transition:
+        transform 0.08s ease-out,
+        box-shadow 0.08s ease-out,
+        background 0.15s ease-out,
+        opacity 0.15s ease-out;
+    }
+
+    .ship-button:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 40px var(--accent-soft);
+    }
+
+    .ship-button:active:not(:disabled) {
+      transform: translateY(0);
+      box-shadow: 0 6px 18px var(--accent-soft);
+    }
+
+    .ship-button:disabled {
+      opacity: 0.65;
+      cursor: default;
+    }
+
+    .ship-button.shipping {
+      animation: ship-pulse 0.8s ease-in-out infinite;
+    }
+
+    @keyframes ship-pulse {
+      0% {
+        transform: translateY(0) scale(1);
+      }
+      50% {
+        transform: translateY(-1px) scale(1.01);
+      }
+      100% {
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .status {
+      margin-top: 12px;
+      min-height: 22px;
+      font-size: 14px;
+      color: #9ca3af;
+      transition: color 0.2s ease-out;
+    }
+
+    .status-label {
+      font-weight: 500;
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      margin-right: 8px;
+      color: #6b7280;
+    }
+
+    .status.success {
+      color: #4ade80;
+    }
+
+    .status.fail {
+      color: #fca5a5;
+    }
+
+    .status.shipping {
+      color: #e5e7eb;
+    }
+
+    .layout {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .stat-card {
+      background: #020617;
+      border-radius: 10px;
+      padding: 10px 10px 8px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+    }
+
+    .stat-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #6b7280;
+      margin-bottom: 3px;
+    }
+
+    .stat-value {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .stat-sub {
+      font-size: 11px;
+      color: #6b7280;
+      margin-top: 1px;
+    }
+
+    .log {
+      margin-top: 4px;
+      background: #020617;
+      border-radius: 10px;
+      padding: 10px 10px 8px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .log-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #6b7280;
+      margin-bottom: 6px;
+    }
+
+    .log-empty {
+      font-size: 12px;
+      color: #6b7280;
+      font-style: italic;
+      padding: 4px 0 2px;
+    }
+
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 13px;
+    }
+
+    .log-entry {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 8px;
+      border-radius: 7px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(30, 64, 175, 0.35);
+    }
+
+    .log-entry.success {
+      border-color: rgba(34, 197, 94, 0.45);
+      background: rgba(22, 163, 74, 0.08);
+    }
+
+    .log-entry.fail {
+      border-color: rgba(248, 113, 113, 0.5);
+      background: rgba(220, 38, 38, 0.06);
+    }
+
+    .log-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .log-result {
+      font-weight: 600;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .log-result.success {
+      color: #4ade80;
+    }
+
+    .log-result.fail {
+      color: #fb7185;
+    }
+
+    .log-time {
+      font-size: 11px;
+      color: #9ca3af;
+    }
+
+    .log-tag {
+      font-size: 11px;
+      color: #9ca3af;
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 16px;
+      }
+
+      .app {
+        padding: 20px 16px 16px;
+      }
+
+      .title {
+        font-size: 20px;
+      }
+
+      .ship-button {
+        font-size: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div class="title">Ship Button</div>
+      <p class="subtitle">A tiny ritual to ship something — anything — every day.</p>
+    </header>
+
+    <button id="shipButton" class="ship-button">Ship</button>
+
+    <div id="status" class="status">
+      <span class="status-label">Status</span>
+      <span id="statusText">Ready when you are.</span>
+    </div>
+
+    <section class="layout">
+      <section class="stats">
+        <div class="stat-card">
+          <div class="stat-label">Total ships</div>
+          <div id="totalShips" class="stat-value">0</div>
+          <div class="stat-sub">All attempts</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-label">Success rate</div>
+          <div id="successRate" class="stat-value">0%</div>
+          <div class="stat-sub">SUCCESS / total</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-label">Current streak</div>
+          <div id="streak" class="stat-value">0 days</div>
+          <div class="stat-sub">Days shipped in a row</div>
+        </div>
+      </section>
+
+      <section class="log">
+        <div class="log-header">
+          <div>Shipping log</div>
+          <div id="logMeta">Last 10 events</div>
+        </div>
+        <div id="logEmpty" class="log-empty">No ships yet. Hit the button to start your streak.</div>
+        <div id="logList" class="log-list"></div>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      var shipButton = document.getElementById('shipButton');
+      var status = document.getElementById('status');
+      var statusText = document.getElementById('statusText');
+      var totalShipsEl = document.getElementById('totalShips');
+      var successRateEl = document.getElementById('successRate');
+      var streakEl = document.getElementById('streak');
+      var logEmptyEl = document.getElementById('logEmpty');
+      var logListEl = document.getElementById('logList');
+
+      var events = [];
+      var isShipping = false;
+      var SHIPPING_DELAY_MS = 1200;
+
+      function formatDateKey(d) {
+        return (
+          d.getFullYear() +
+          '-' +
+          String(d.getMonth() + 1).padStart(2, '0') +
+          '-' +
+          String(d.getDate()).padStart(2, '0')
+        );
+      }
+
+      function formatTimestamp(d) {
+        return d.toLocaleString(undefined, {
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+        });
+      }
+
+      function computeStats() {
+        var total = events.length;
+        var successCount = 0;
+        var dayKeys = {};
+
+        for (var i = 0; i < events.length; i++) {
+          var ev = events[i];
+          if (ev.result === 'SUCCESS') successCount++;
+          dayKeys[formatDateKey(ev.time)] = true;
+        }
+
+        var successRate = total === 0 ? 0 : Math.round((successCount / total) * 100);
+
+        var streak = 0;
+        if (total > 0) {
+          var today = new Date();
+          var check = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+          while (dayKeys[formatDateKey(check)]) {
+            streak++;
+            check.setDate(check.getDate() - 1);
+          }
+        }
+
+        return {
+          total: total,
+          successRate: successRate,
+          streak: streak,
+        };
+      }
+
+      function updateStatsUI() {
+        var stats = computeStats();
+        totalShipsEl.textContent = String(stats.total);
+        successRateEl.textContent = stats.successRate + '%';
+        streakEl.textContent = stats.streak === 1 ? '1 day' : stats.streak + ' days';
+      }
+
+      function updateLogUI() {
+        if (events.length === 0) {
+          logEmptyEl.style.display = 'block';
+          logListEl.innerHTML = '';
+          return;
+        }
+
+        logEmptyEl.style.display = 'none';
+        logListEl.innerHTML = '';
+
+        for (var i = 0; i < events.length; i++) {
+          var ev = events[i];
+
+          var row = document.createElement('div');
+          row.className = 'log-entry ' + (ev.result === 'SUCCESS' ? 'success' : 'fail');
+
+          var left = document.createElement('div');
+          left.className = 'log-left';
+
+          var resultEl = document.createElement('div');
+          resultEl.className = 'log-result ' + (ev.result === 'SUCCESS' ? 'success' : 'fail');
+          resultEl.textContent = ev.result;
+
+          var timeEl = document.createElement('div');
+          timeEl.className = 'log-time';
+          timeEl.textContent = formatTimestamp(ev.time);
+
+          left.appendChild(resultEl);
+          left.appendChild(timeEl);
+
+          var tag = document.createElement('div');
+          tag.className = 'log-tag';
+          tag.textContent = 'Manual ship';
+
+          row.appendChild(left);
+          row.appendChild(tag);
+          logListEl.appendChild(row);
+        }
+      }
+
+      function setStatusShipping() {
+        status.className = 'status shipping';
+        statusText.textContent = 'Shipping…';
+      }
+
+      function setStatusResult(isSuccess) {
+        if (isSuccess) {
+          status.className = 'status success';
+          statusText.textContent = 'Shipped successfully.';
+        } else {
+          status.className = 'status fail';
+          statusText.textContent = 'Ship now… or be shipped.';
+        }
+      }
+
+      function addEvent(isSuccess) {
+        var ev = {
+          result: isSuccess ? 'SUCCESS' : 'FAIL',
+          time: new Date(),
+        };
+
+        events.unshift(ev);
+        if (events.length > 10) {
+          events.length = 10;
+        }
+
+        updateStatsUI();
+        updateLogUI();
+      }
+
+      function handleShipClick() {
+        if (isShipping) return;
+
+        isShipping = true;
+        shipButton.disabled = true;
+        shipButton.classList.add('shipping');
+        setStatusShipping();
+
+        window.setTimeout(function () {
+          var isSuccess = Math.random() < 0.5;
+          addEvent(isSuccess);
+          setStatusResult(isSuccess);
+
+          isShipping = false;
+          shipButton.disabled = false;
+          shipButton.classList.remove('shipping');
+        }, SHIPPING_DELAY_MS);
+      }
+
+      shipButton.addEventListener('click', handleShipClick);
+
+      updateStatsUI();
+      updateLogUI();
+    })();
+  </script>
+</body>
+</html>
